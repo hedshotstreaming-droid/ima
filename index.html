@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Will you be my Valentine? ❤️</title>
+  <style>
+    :root{
+      --pink1:#ffd1dc;
+      --pink2:#ff8fab;
+      --pink3:#ff4d6d;
+      --card: rgba(255,255,255,0.75);
+      --card2: rgba(255,255,255,0.88);
+      --shadow: 0 18px 50px rgba(0,0,0,0.15);
+      --text:#7a1730;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-rounded, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+      background: radial-gradient(circle at top, var(--pink1), #ffeef3 55%, #fff);
+      color: var(--text);
+      overflow:hidden;
+    }
+
+    /* floating hearts background */
+    .hearts-bg{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:0;
+    }
+    .heart{
+      position:absolute;
+      opacity:0.55;
+      animation: floatUp linear infinite;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.08));
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(110vh) scale(0.8); }
+      to{ transform: translateY(-20vh) scale(1.2); }
+    }
+
+    /* app container */
+    .app{
+      position:relative;
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:1;
+    }
+
+    .card{
+      width:min(920px, 96vw);
+      min-height:min(560px, 92vh);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.55);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      overflow:hidden;
+      position:relative;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:14px 16px;
+      background: rgba(255,255,255,0.55);
+      border-bottom:1px solid rgba(255,255,255,0.55);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      font-weight:800;
+      letter-spacing:0.2px;
+    }
+    .pill{
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:#fff;
+      border:1px solid rgba(0,0,0,0.05);
+    }
+
+    .content{
+      padding:22px;
+      display:grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap:18px;
+      min-height: calc(100% - 56px);
+    }
+
+    @media (max-width: 860px){
+      body{ overflow:auto; }
+      .app{ align-items:flex-start; }
+      .card{ min-height:auto; }
+      .content{ grid-template-columns: 1fr; }
+    }
+
+    /* screens */
+    .screen{ display:none; }
+    .screen.active{ display:block; animation: pop 0.45s ease; }
+    @keyframes pop{
+      from{ opacity:0; transform: translateY(10px) scale(0.98); }
+      to{ opacity:1; transform: translateY(0) scale(1); }
+    }
+
+    .left{
+      background: var(--card2);
+      border-radius: 22px;
+      padding:18px;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.08);
+      border:1px solid rgba(255,255,255,0.6);
+    }
+    .right{
+      border-radius: 22px;
+      padding:18px;
+      background: rgba(255,255,255,0.35);
+      border:1px dashed rgba(255,77,109,0.25);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .title{
+      margin:0;
+      font-size: clamp(24px, 3vw, 38px);
+      line-height:1.1;
+      text-align:center;
+      color:#8a1332;
+    }
+    .subtitle{
+      margin:10px 0 0;
+      text-align:center;
+      opacity:0.85;
+      font-size: 15px;
+    }
+
+    /* buttons */
+    .btnrow{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      align-items:center;
+      margin-top:18px;
+      flex-wrap:wrap;
+    }
+    .btn{
+      border:none;
+      cursor:pointer;
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:800;
+      font-size:16px;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+      user-select:none;
+    }
+    .btn:active{ transform: scale(0.98); }
+    .btn-yes{ background: #22c55e; color:white; }
+    .btn-yes:hover{ box-shadow: 0 14px 26px rgba(34,197,94,0.25); transform: translateY(-1px); }
+    .btn-no{ background: #ef4444; color:white; position:relative; }
+    .btn-no:hover{ box-shadow: 0 14px 26px rgba(239,68,68,0.22); transform: translateY(-1px); }
+
+    .btn-soft{
+      background: #fff;
+      color:#8a1332;
+      border:1px solid rgba(0,0,0,0.06);
+    }
+    .btn-soft:hover{ transform: translateY(-1px); }
+
+    /* NO button playground */
+    .no-zone{
+      position:relative;
+      height:130px;
+      border-radius:18px;
+      background: rgba(255,255,255,0.65);
+      border:1px solid rgba(0,0,0,0.05);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-top:14px;
+      overflow:hidden;
+    }
+    .no-zone .hint{
+      position:absolute;
+      bottom:10px;
+      font-size:12px;
+      opacity:0.7;
+    }
+
+    /* cute character (simple SVG) */
+    .buddy{
+      width: 100%;
+      max-width: 320px;
+      margin: 12px auto 0;
+      display:block;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.10));
+    }
+
+    /* menu tiles */
+    .menu{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:18px;
+    }
+    @media (max-width: 520px){
+      .menu{ grid-template-columns: 1fr; }
+    }
+    .tile{
+      background: rgba(255,255,255,0.85);
+      border:1px solid rgba(0,0,0,0.06);
+      border-radius:18px;
+      padding:14px;
+      text-align:center;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+      user-select:none;
+    }
+    .tile:hover{ transform: translateY(-2px); box-shadow: 0 16px 28px rgba(0,0,0,0.10); }
+    .tile .icon{ font-size:30px; }
+    .tile .name{ font-weight:900; margin-top:6px; }
+    .tile .desc{ font-size:12px; opacity:0.75; margin-top:4px; }
+
+    /* sections */
+    .section-title{
+      font-size:22px;
+      margin:0 0 10px;
+      text-align:center;
+    }
+
+    /* photos grid */
+    .photos{
+      display:grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap:12px;
+      margin-top:10px;
+    }
+    @media (max-width: 520px){
+      .photos{ grid-template-columns: 1fr; }
+    }
+    .photo{
+      border-radius:18px;
+      overflow:hidden;
+      border:1px solid rgba(0,0,0,0.06);
+      background:#fff;
+      aspect-ratio: 4/3;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      position:relative;
+    }
+    .photo img{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      display:block;
+    }
+    .photo .ph{
+      padding:12px;
+      text-align:center;
+      font-weight:800;
+      opacity:0.7;
+    }
+
+    /* letter */
+    .paper{
+      background: #fff;
+      border-radius:20px;
+      padding:18px 18px 16px;
+      border:1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 16px 30px rgba(0,0,0,0.10);
+      position:relative;
+    }
+    .paper:before{
+      content:"";
+      position:absolute;
+      top:-10px; left:22px;
+      width:88px; height:22px;
+      background: rgba(255,77,109,0.25);
+      border-radius:10px;
+      transform: rotate(-2deg);
+    }
+    .paper p{
+      margin:10px 0;
+      line-height:1.55;
+      color:#7a1730;
+    }
+
+    /* flowers board */
+    .board{
+      background: rgba(255,255,255,0.88);
+      border-radius:20px;
+      padding:16px;
+      border:1px solid rgba(0,0,0,0.06);
+      box-shadow: 0 14px 28px rgba(0,0,0,0.09);
+    }
+    .bouquet{
+      font-size:70px;
+      text-align:center;
+      margin:6px 0 10px;
+      filter: drop-shadow(0 10px 16px rgba(0,0,0,0.12));
+    }
+    .notes{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+    @media (max-width: 520px){
+      .notes{ grid-template-columns: 1fr; }
+    }
+    .note{
+      background:#fff;
+      border:1px solid rgba(0,0,0,0.06);
+      border-radius:16px;
+      padding:12px;
+      position:relative;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+      font-weight:700;
+      color:#7a1730;
+    }
+    .note:before{
+      content:"";
+      position:absolute;
+      top:-9px; left:18px;
+      width:60px; height:18px;
+      background: rgba(255,77,109,0.20);
+      border-radius:10px;
+      transform: rotate(2deg);
+    }
+
+    /* footer nav */
+    .navrow{
+      display:flex;
+      justify-content:center;
+      gap:10px;
+      margin-top:14px;
+      flex-wrap:wrap;
+    }
+
+    /* confetti */
+    .confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+      z-index:5;
+      display:none;
+    }
+    .confetti.show{ display:block; }
+    .conf{
+      position:absolute;
+      width:10px; height:10px;
+      opacity:0.9;
+      animation: confFall linear forwards;
+    }
+    @keyframes confFall{
+      from{ transform: translateY(-10vh) rotate(0deg); }
+      to{ transform: translateY(110vh) rotate(720deg); }
+    }
+
+    /* small tip on right */
+    .tip{
+      font-size:13px;
+      opacity:0.75;
+      line-height:1.5;
+    }
+    .tag{
+      display:inline-block;
+      background:#fff;
+      border:1px solid rgba(0,0,0,0.06);
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      margin-top:10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hearts-bg" id="heartsBg"></div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="app">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <span>💌 Valentine Card</span>
+          <span class="pill" id="whoPill">For Tanumi</span>
+        </div>
+        <div class="pill">Made by Imesh ❤️</div>
+      </div>
+
+      <div class="content">
+        <!-- LEFT SIDE: screens -->
+        <div class="left">
+
+          <!-- SCREEN 1 -->
+          <div class="screen active" id="screen-ask">
+            <h1 class="title">Will you be my Valentine? ❤️</h1>
+            <p class="subtitle">Click “YES”… if you can 😏</p>
+
+            <!-- cute buddy svg -->
+            <svg class="buddy" viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="1" stop-color="#ffe6ec"/>
+                </linearGradient>
+              </defs>
+
+              <!-- hearts -->
+              <circle cx="345" cy="58" r="12" fill="#ff4d6d" opacity="0.85"/>
+              <circle cx="368" cy="78" r="7" fill="#ff4d6d" opacity="0.7"/>
+              <circle cx="330" cy="82" r="6" fill="#ff4d6d" opacity="0.6"/>
+
+              <!-- body -->
+              <rect x="80" y="72" rx="42" ry="42" width="230" height="120" fill="url(#g)" stroke="#ff8fab" stroke-width="5"/>
+              <!-- face -->
+              <circle cx="142" cy="120" r="5" fill="#1f2937"/>
+              <circle cx="205" cy="120" r="5" fill="#1f2937"/>
+              <path d="M150 150 Q175 170 220 150" stroke="#1f2937" stroke-width="6" fill="none" stroke-linecap="round"/>
+              <!-- cheeks -->
+              <circle cx="124" cy="138" r="10" fill="#ff8fab" opacity="0.45"/>
+              <circle cx="225" cy="138" r="10" fill="#ff8fab" opacity="0.45"/>
+
+              <!-- little flower -->
+              <circle cx="95" cy="70" r="8" fill="#ff4d6d"/>
+              <circle cx="85" cy="78" r="6" fill="#ff4d6d"/>
+              <circle cx="105" cy="78" r="6" fill="#ff4d6d"/>
+              <circle cx="95" cy="86" r="6" fill="#ff4d6d"/>
+              <circle cx="95" cy="78" r="4" fill="#ffd1dc"/>
+
+              <!-- legs -->
+              <line x1="150" y1="194" x2="130" y2="228" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+              <line x1="240" y1="194" x2="260" y2="228" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+              <!-- arms holding sign -->
+              <line x1="110" y1="156" x2="70" y2="150" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+              <line x1="280" y1="156" x2="318" y2="150" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+              <!-- sign -->
+              <rect x="52" y="128" rx="18" ry="18" width="300" height="56" fill="#fff" stroke="#ff8fab" stroke-width="4"/>
+              <text x="202" y="162" text-anchor="middle" font-size="18" font-weight="900" fill="#8a1332">
+                Tanumi, will you be my valentine?
+              </text>
+            </svg>
+
+            <div class="btnrow">
+              <button class="btn btn-yes" id="yesBtn">YES 💖</button>
+            </div>
+
+            <div class="no-zone" id="noZone">
+              <button class="btn btn-no" id="noBtn">NO 😭</button>
+              <div class="hint">Try to click “NO”… it will run 😅</div>
+            </div>
+          </div>
+
+          <!-- SCREEN 2 -->
+          <div class="screen" id="screen-yes">
+            <h1 class="title">OMG, you said YES! 🥹❤️</h1>
+            <p class="subtitle">Now pick what you want to see 👇</p>
+
+            <div class="menu">
+              <div class="tile" data-go="screen-photos">
+                <div class="icon">📸</div>
+                <div class="name">Photos</div>
+                <div class="desc">Cute memories</div>
+              </div>
+
+              <div class="tile" data-go="screen-letter">
+                <div class="icon">💌</div>
+                <div class="name">Love Letter</div>
+                <div class="desc">Words from my heart</div>
+              </div>
+
+              <div class="tile" data-go="screen-flowers">
+                <div class="icon">💐</div>
+                <div class="name">Flowers</div>
+                <div class="desc">Little promises</div>
+              </div>
+            </div>
+
+            <div class="navrow">
+              <button class="btn btn-soft" data-go="screen-ask">⬅ Back</button>
+            </div>
+          </div>
+
+          <!-- SCREEN 3: Photos -->
+          <div class="screen" id="screen-photos">
+            <h2 class="section-title">FOREVER TOGETHER 💞</h2>
+
+            <div class="photos">
+              <!-- Replace src with your own images: put files in same folder (photo1.jpg etc.) -->
+              <div class="photo">
+                <img src="photo1.jpg" onerror="this.remove(); this.parentNode.innerHTML='<div class=&quot;ph&quot;>Add <b>photo1.jpg</b><br>to the same folder</div>';">
+              </div>
+              <div class="photo">
+                <img src="photo2.jpg" onerror="this.remove(); this.parentNode.innerHTML='<div class=&quot;ph&quot;>Add <b>photo2.jpg</b><br>to the same folder</div>';">
+              </div>
+              <div class="photo">
+                <img src="photo3.jpg" onerror="this.remove(); this.parentNode.innerHTML='<div class=&quot;ph&quot;>Add <b>photo3.jpg</b><br>to the same folder</div>';">
+              </div>
+              <div class="photo">
+                <img src="photo4.jpg" onerror="this.remove(); this.parentNode.innerHTML='<div class=&quot;ph&quot;>Add <b>photo4.jpg</b><br>to the same folder</div>';">
+              </div>
+            </div>
+
+            <div class="navrow">
+              <button class="btn btn-soft" data-go="screen-yes">⬅ Back</button>
+              <button class="btn btn-yes" data-go="screen-letter">Next: Letter 💌</button>
+            </div>
+          </div>
+
+          <!-- SCREEN 4: Letter -->
+          <div class="screen" id="screen-letter">
+            <h2 class="section-title">WORDS FROM MY HEART 💗</h2>
+
+            <div class="paper">
+              <p><b>My love Tanumi,</b></p>
+              <p>
+                I just wanted to remind you how much you mean to me.
+                Every day with you feels warmer, safer, and more beautiful.
+              </p>
+              <p>
+                You’re not just my Valentine… you’re my favorite person.
+                Thank you for being you.
+              </p>
+              <p style="margin-top:14px;"><b>Forever yours,</b><br/>Imesh ❤️</p>
+            </div>
+
+            <div class="navrow">
+              <button class="btn btn-soft" data-go="screen-yes">⬅ Back</button>
+              <button class="btn btn-yes" data-go="screen-flowers">Next: Flowers 💐</button>
+            </div>
+          </div>
+
+          <!-- SCREEN 5: Flowers -->
+          <div class="screen" id="screen-flowers">
+            <h2 class="section-title">FLOWERS FOR MY LOVE 💐</h2>
+
+            <div class="board">
+              <div class="bouquet">💐</div>
+              <div class="notes">
+                <div class="note">I think about you every day ❤️</div>
+                <div class="note">My heart rose when I saw you 🌹</div>
+                <div class="note">I will never leave you 🤍</div>
+                <div class="note">You are my favorite “yes” 🥹</div>
+              </div>
+            </div>
+
+            <div class="navrow">
+              <button class="btn btn-soft" data-go="screen-yes">⬅ Back</button>
+              <button class="btn btn-yes" data-go="screen-ask">Replay 🔁</button>
+            </div>
+          </div>
+
+        </div>
+
+  
+
+      
+    </div>
+  </div>
+
+<script>
+  /* ====== Hearts background ====== */
+  const heartsBg = document.getElementById("heartsBg");
+  const heartEmojis = ["❤️","💗","💖","💘","💕","💞"];
+  function spawnHeart(){
+    const h = document.createElement("div");
+    h.className = "heart";
+    h.textContent = heartEmojis[Math.floor(Math.random()*heartEmojis.length)];
+    h.style.left = Math.random()*100 + "vw";
+    h.style.fontSize = (12 + Math.random()*28) + "px";
+    h.style.animationDuration = (6 + Math.random()*10) + "s";
+    h.style.opacity = (0.25 + Math.random()*0.55).toFixed(2);
+    heartsBg.appendChild(h);
+    setTimeout(()=>h.remove(), 17000);
+  }
+  for(let i=0;i<22;i++) setTimeout(spawnHeart, i*250);
+  setInterval(spawnHeart, 450);
+
+  /* ====== Screen navigation ====== */
+  function go(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  document.querySelectorAll("[data-go]").forEach(el=>{
+    el.addEventListener("click", ()=> go(el.getAttribute("data-go")));
+  });
+
+  /* ====== NO button runs away ====== */
+  const noZone = document.getElementById("noZone");
+  const noBtn  = document.getElementById("noBtn");
+
+  function moveNoButton(){
+    const zoneRect = noZone.getBoundingClientRect();
+    const btnRect  = noBtn.getBoundingClientRect();
+
+    // keep inside zone
+    const maxX = zoneRect.width - btnRect.width - 12;
+    const maxY = zoneRect.height - btnRect.height - 12;
+
+    const x = 6 + Math.random()*Math.max(10, maxX);
+    const y = 6 + Math.random()*Math.max(10, maxY);
+
+    noBtn.style.position = "absolute";
+    noBtn.style.left = x + "px";
+    noBtn.style.top  = y + "px";
+  }
+
+  // On hover/touch it runs
+  noBtn.addEventListener("mouseenter", moveNoButton);
+  noBtn.addEventListener("touchstart", (e)=>{ e.preventDefault(); moveNoButton(); }, {passive:false});
+  // If they still click it, keep it teasing
+  noBtn.addEventListener("click", (e)=>{ e.preventDefault(); moveNoButton(); });
+
+  // Start with random position
+  setTimeout(moveNoButton, 400);
+
+  /* ====== YES button: confetti + next screen ====== */
+  const yesBtn = document.getElementById("yesBtn");
+  const confetti = document.getElementById("confetti");
+
+  function shootConfetti(){
+    confetti.innerHTML = "";
+    confetti.classList.add("show");
+    const colors = ["#ff4d6d","#22c55e","#3b82f6","#f59e0b","#a855f7","#ef4444"];
+
+    for(let i=0;i<140;i++){
+      const c = document.createElement("div");
+      c.className = "conf";
+      c.style.left = Math.random()*100 + "vw";
+      c.style.top  = (-10 - Math.random()*30) + "vh";
+      c.style.background = colors[Math.floor(Math.random()*colors.length)];
+      c.style.borderRadius = Math.random() > 0.5 ? "2px" : "50%";
+      c.style.animationDuration = (2.8 + Math.random()*2.8) + "s";
+      c.style.transform = `rotate(${Math.random()*360}deg)`;
+      confetti.appendChild(c);
+    }
+
+    setTimeout(()=> confetti.classList.remove("show"), 2600);
+  }
+
+  yesBtn.addEventListener("click", ()=>{
+    shootConfetti();
+    setTimeout(()=> go("screen-yes"), 450);
+  });
+
+  /* ====== Customize Names (edit here only) ====== */
+  // Change these two lines only:
+  const girlName = "Tanumi";
+  const boyName  = "Imesh";
+
+  document.getElementById("whoPill").textContent = "For " + girlName;
+  document.querySelector(".topbar .pill:last-child").textContent = "Made by " + boyName + " ❤️";
+
+  // Also update the SVG text line:
+  // Simple trick: replace the text inside the SVG sign (best effort)
+  const svgText = document.querySelector("svg.buddy text");
+  if(svgText) svgText.textContent = `${girlName}, will you be my valentine?`;
+</script>
+
+</body>
+</html>
